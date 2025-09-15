@@ -67,6 +67,10 @@ impl<Db: ClauseDatabase + ?Sized> Encoder<Db, CardinalityOne> for BitwiseEncoder
 }
 
 impl CardinalityOne {
+	pub fn new(lits: Vec<Lit>, cmp: LimitComp) -> Self {
+		Self { lits, cmp }
+	}
+
 	pub fn comparator(&self) -> Comparator {
 		self.cmp.clone().into()
 	}
@@ -165,10 +169,7 @@ pub(crate) mod tests {
 					$encoder
 						.encode(
 							&mut cnf,
-							&CardinalityOne {
-								lits: vec![a, b],
-								cmp: LimitComp::LessEq,
-							},
+							&CardinalityOne::new(vec![a, b], LimitComp::LessEq),
 						)
 						.unwrap();
 
@@ -186,10 +187,7 @@ pub(crate) mod tests {
 					$encoder
 						.encode(
 							&mut cnf,
-							&CardinalityOne {
-								lits: vec![a, !b],
-								cmp: LimitComp::LessEq,
-							},
+							&CardinalityOne::new(vec![a, !b], LimitComp::LessEq),
 						)
 						.unwrap();
 
@@ -207,10 +205,7 @@ pub(crate) mod tests {
 					$encoder
 						.encode(
 							&mut cnf,
-							&CardinalityOne {
-								lits: vec![!a, !b],
-								cmp: LimitComp::LessEq,
-							},
+							&CardinalityOne::new(vec![!a, !b], LimitComp::LessEq),
 						)
 						.unwrap();
 
@@ -229,10 +224,7 @@ pub(crate) mod tests {
 					$encoder
 						.encode(
 							&mut cnf,
-							&CardinalityOne {
-								lits: vec![a, b, c],
-								cmp: LimitComp::LessEq,
-							},
+							&CardinalityOne::new(vec![a, b, c], LimitComp::LessEq),
 						)
 						.unwrap();
 
@@ -246,10 +238,7 @@ pub(crate) mod tests {
 				fn amo_large() {
 					let mut cnf = Cnf::default();
 					let vars = cnf.new_var_range(LARGE_N).iter_lits().collect_vec();
-					let con = CardinalityOne {
-						lits: vars.clone(),
-						cmp: LimitComp::LessEq,
-					};
+					let con = CardinalityOne::new(vars.clone(), LimitComp::LessEq);
 					$encoder.encode(&mut cnf, &con).unwrap();
 
 					assert_checker(&cnf, &con);
@@ -258,10 +247,10 @@ pub(crate) mod tests {
 				fn amo_large_neg() {
 					let mut cnf = Cnf::default();
 					let vars = cnf.new_var_range(LARGE_N).iter_lits().collect_vec();
-					let con = CardinalityOne {
-						lits: vars.clone().into_iter().map(|l| !l).collect_vec(),
-						cmp: LimitComp::LessEq,
-					};
+					let con = CardinalityOne::new(
+						vars.clone().into_iter().map(|l| !l).collect_vec(),
+						LimitComp::LessEq,
+					);
 					$encoder.encode(&mut cnf, &con).unwrap();
 
 					assert_checker(&cnf, &con);
@@ -271,15 +260,14 @@ pub(crate) mod tests {
 					let mut cnf = Cnf::default();
 					let vars = cnf.new_var_range(LARGE_N).iter_lits().collect_vec();
 
-					let con = CardinalityOne {
-						lits: vars
-							.clone()
+					let con = CardinalityOne::new(
+						vars.clone()
 							.into_iter()
 							.enumerate()
 							.map(|(i, l)| if i % 2 == 0 { l } else { !l })
 							.collect_vec(),
-						cmp: LimitComp::LessEq,
-					};
+						LimitComp::LessEq,
+					);
 					$encoder.encode(&mut cnf, &con).unwrap();
 
 					assert_checker(&cnf, &con);
@@ -291,13 +279,7 @@ pub(crate) mod tests {
 					let a = cnf.new_lit();
 					let b = cnf.new_lit();
 					$encoder
-						.encode(
-							&mut cnf,
-							&CardinalityOne {
-								lits: vec![a, b],
-								cmp: LimitComp::Equal,
-							},
-						)
+						.encode(&mut cnf, &CardinalityOne::new(vec![a, b], LimitComp::Equal))
 						.unwrap();
 
 					assert_solutions(
@@ -314,10 +296,7 @@ pub(crate) mod tests {
 					$encoder
 						.encode(
 							&mut cnf,
-							&CardinalityOne {
-								lits: vec![a, !b],
-								cmp: LimitComp::Equal,
-							},
+							&CardinalityOne::new(vec![a, !b], LimitComp::Equal),
 						)
 						.unwrap();
 
@@ -335,10 +314,7 @@ pub(crate) mod tests {
 					$encoder
 						.encode(
 							&mut cnf,
-							&CardinalityOne {
-								lits: vec![!a, !b],
-								cmp: LimitComp::Equal,
-							},
+							&CardinalityOne::new(vec![!a, !b], LimitComp::Equal),
 						)
 						.unwrap();
 
@@ -357,10 +333,7 @@ pub(crate) mod tests {
 					$encoder
 						.encode(
 							&mut cnf,
-							&CardinalityOne {
-								lits: vec![a, b, c],
-								cmp: LimitComp::Equal,
-							},
+							&CardinalityOne::new(vec![a, b, c], LimitComp::Equal),
 						)
 						.unwrap();
 
@@ -374,10 +347,7 @@ pub(crate) mod tests {
 				fn eo_large() {
 					let mut cnf = Cnf::default();
 					let vars = cnf.new_var_range(LARGE_N).iter_lits().collect_vec();
-					let con = CardinalityOne {
-						lits: vars.clone(),
-						cmp: LimitComp::Equal,
-					};
+					let con = CardinalityOne::new(vars.clone(), LimitComp::Equal);
 					$encoder.encode(&mut cnf, &con).unwrap();
 
 					assert_checker(&cnf, &con);
@@ -386,10 +356,10 @@ pub(crate) mod tests {
 				fn eo_large_neg() {
 					let mut cnf = Cnf::default();
 					let vars = cnf.new_var_range(LARGE_N).iter_lits().collect_vec();
-					let con = CardinalityOne {
-						lits: vars.clone().iter().map(|&l| !l).collect_vec(),
-						cmp: LimitComp::Equal,
-					};
+					let con = CardinalityOne::new(
+						vars.clone().iter().map(|&l| !l).collect_vec(),
+						LimitComp::Equal,
+					);
 					$encoder.encode(&mut cnf, &con).unwrap();
 
 					assert_checker(&cnf, &con);
@@ -398,15 +368,14 @@ pub(crate) mod tests {
 				fn eo_large_mix() {
 					let mut cnf = Cnf::default();
 					let vars = cnf.new_var_range(LARGE_N).iter_lits().collect_vec();
-					let con = CardinalityOne {
-						lits: vars
-							.clone()
+					let con = CardinalityOne::new(
+						vars.clone()
 							.into_iter()
 							.enumerate()
 							.map(|(i, l)| if i % 2 == 0 { l } else { !l })
 							.collect_vec(),
-						cmp: LimitComp::Equal,
-					};
+						LimitComp::Equal,
+					);
 					$encoder.encode(&mut cnf, &con).unwrap();
 
 					assert_checker(&cnf, &con);
@@ -433,10 +402,7 @@ pub(crate) mod tests {
 		PairwiseEncoder::default()
 			.encode(
 				&mut cnf,
-				&CardinalityOne {
-					lits: vec![a, b],
-					cmp: LimitComp::LessEq,
-				},
+				&CardinalityOne::new(vec![a, b], LimitComp::LessEq),
 			)
 			.unwrap();
 
@@ -456,10 +422,7 @@ pub(crate) mod tests {
 		PairwiseEncoder::default()
 			.encode(
 				&mut cnf,
-				&CardinalityOne {
-					lits: vec![a, !b],
-					cmp: LimitComp::LessEq,
-				},
+				&CardinalityOne::new(vec![a, !b], LimitComp::LessEq),
 			)
 			.unwrap();
 
@@ -480,10 +443,7 @@ pub(crate) mod tests {
 		PairwiseEncoder::default()
 			.encode(
 				&mut cnf,
-				&CardinalityOne {
-					lits: vec![a, b, c],
-					cmp: LimitComp::LessEq,
-				},
+				&CardinalityOne::new(vec![a, b, c], LimitComp::LessEq),
 			)
 			.unwrap();
 
@@ -504,13 +464,7 @@ pub(crate) mod tests {
 		let a = cnf.new_lit();
 		let b = cnf.new_lit();
 		BitwiseEncoder::default()
-			.encode(
-				&mut cnf,
-				&CardinalityOne {
-					lits: vec![a, b],
-					cmp: LimitComp::Equal,
-				},
-			)
+			.encode(&mut cnf, &CardinalityOne::new(vec![a, b], LimitComp::Equal))
 			.unwrap();
 
 		assert_encoding(
@@ -530,13 +484,7 @@ pub(crate) mod tests {
 		let a = cnf.new_lit();
 		let b = cnf.new_lit();
 		LadderEncoder::default()
-			.encode(
-				&mut cnf,
-				&CardinalityOne {
-					lits: vec![a, b],
-					cmp: LimitComp::Equal,
-				},
-			)
+			.encode(&mut cnf, &CardinalityOne::new(vec![a, b], LimitComp::Equal))
 			.unwrap();
 
 		assert_encoding(
