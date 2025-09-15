@@ -23,6 +23,10 @@ pub struct SortingNetworkEncoder {
 }
 
 impl Cardinality {
+	pub fn new(lits: Vec<Lit>, cmp: LimitComp, k: PosCoeff) -> Self {
+		Self { lits, cmp, k }
+	}
+
 	pub fn comparator(&self) -> Comparator {
 		self.cmp.clone().into()
 	}
@@ -128,11 +132,7 @@ pub(crate) mod tests {
 				$encoder
 					.encode(
 						&mut cnf,
-						&Cardinality {
-							lits: vars.clone(),
-							cmp: LimitComp::LessEq,
-							k: PosCoeff::new(2),
-						},
+						&Cardinality::new(vars.clone(), LimitComp::LessEq, PosCoeff::new(2)),
 					)
 					.unwrap();
 
@@ -150,11 +150,7 @@ pub(crate) mod tests {
 				$encoder
 					.encode(
 						&mut cnf,
-						&Cardinality {
-							lits: vars.clone(),
-							cmp: LimitComp::Equal,
-							k: PosCoeff::new(1),
-						},
+						&Cardinality::new(vars.clone(), LimitComp::Equal, PosCoeff::new(1)),
 					)
 					.unwrap();
 
@@ -172,11 +168,7 @@ pub(crate) mod tests {
 				$encoder
 					.encode(
 						&mut cnf,
-						&Cardinality {
-							lits: vars.clone(),
-							cmp: LimitComp::Equal,
-							k: PosCoeff::new(2),
-						},
+						&Cardinality::new(vars.clone(), LimitComp::Equal, PosCoeff::new(2)),
 					)
 					.unwrap();
 
@@ -194,11 +186,7 @@ pub(crate) mod tests {
 				$encoder
 					.encode(
 						&mut cnf,
-						&Cardinality {
-							lits: vars.clone(),
-							cmp: LimitComp::Equal,
-							k: PosCoeff::new(2),
-						},
+						&Cardinality::new(vars.clone(), LimitComp::Equal, PosCoeff::new(2)),
 					)
 					.unwrap();
 
@@ -216,11 +204,7 @@ pub(crate) mod tests {
 				$encoder
 					.encode(
 						&mut cnf,
-						&Cardinality {
-							lits: vars.clone(),
-							cmp: LimitComp::Equal,
-							k: PosCoeff::new(3),
-						},
+						&Cardinality::new(vars.clone(), LimitComp::Equal, PosCoeff::new(3)),
 					)
 					.unwrap();
 
@@ -310,11 +294,7 @@ pub(crate) mod tests {
 			$encoder
 				.encode(
 					&mut cnf,
-					&Cardinality {
-						lits: vars.clone(),
-						cmp: $cmp,
-						k: PosCoeff::new($k),
-					},
+					&Cardinality::new(vars.clone(), $cmp, PosCoeff::new($k)),
 				)
 				.unwrap();
 

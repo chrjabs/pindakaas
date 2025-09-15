@@ -128,7 +128,7 @@ pub(crate) enum Constraint {
 /// This type is used to ensure that the comparator of [`NormalizedBoolLinear`],
 /// [`Cardinality`], and [`CardinalityOne`] constraints are limited to a specific
 /// set of values.
-pub(crate) enum LimitComp {
+pub enum LimitComp {
 	Equal,
 	LessEq,
 }
@@ -177,7 +177,7 @@ pub(crate) enum Part {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 /// PosCoeff is a type for coefficients that are guaranteed by the programmer to
 /// be 0 or greater.
-pub(crate) struct PosCoeff(Coeff);
+pub struct PosCoeff(Coeff);
 
 /// An encoder for general boolean linear constraints that dispatches to a
 /// different choice of sub-encoder for cardinality and cardinality-one
@@ -1799,7 +1799,7 @@ impl<'a> IntoIterator for &'a Part {
 }
 
 impl PosCoeff {
-	pub(crate) fn new(c: Coeff) -> Self {
+	pub fn new(c: Coeff) -> Self {
 		if c < 0 {
 			panic!("cannot create a PosCoeff with a negative value")
 		}
