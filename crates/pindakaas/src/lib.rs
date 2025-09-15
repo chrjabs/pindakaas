@@ -117,7 +117,8 @@ pub trait ClauseDatabaseTools: ClauseDatabase {
 	fn encode<C, E>(&mut self, constraint: &C, encoder: &E) -> Result
 	where
 		C: ?Sized,
-		E: Encoder<Self, C> + ?Sized,
+		E: Encoder<C> + ?Sized,
+		Self: Sized,
 	{
 		encoder.encode(self, constraint)
 	}
@@ -248,8 +249,10 @@ enum Dimacs {
 }
 
 /// Encoder is the central trait implemented for all the encoding algorithms
-pub trait Encoder<Db: ClauseDatabase + ?Sized, Constraint: ?Sized> {
-	fn encode(&self, db: &mut Db, con: &Constraint) -> Result;
+pub trait Encoder<Constraint: ?Sized> {
+	fn encode<Db>(&self, db: &mut Db, con: &Constraint) -> Result
+	where
+		Db: ClauseDatabase;
 }
 
 /// IntEncoding is a enumerated type use to represent Boolean encodings of

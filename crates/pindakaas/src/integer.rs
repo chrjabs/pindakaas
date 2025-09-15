@@ -595,7 +595,7 @@ impl IntVarEnc {
 		lb: Option<Coeff>,
 		ub: Option<Coeff>,
 		// cmp: &LimitComp,
-		// enc: &'a mut dyn Encoder<Db, TernLeConstraint<'a, Db, C>>,
+		// enc: &'a mut dyn Encoder<TernLeConstraint<'a, Db, C>>,
 	) -> Result<IntVarEnc>
 	where
 		Db: ClauseDatabase,
@@ -1385,15 +1385,15 @@ impl Display for TernLeConstraint<'_> {
 	}
 }
 
-impl<Db> Encoder<Db, TernLeConstraint<'_>> for TernLeEncoder
-where
-	Db: ClauseDatabase,
-{
+impl Encoder<TernLeConstraint<'_>> for TernLeEncoder {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "tern_le_encoder", skip_all, fields(constraint = format!("{} + {} {} {}", tern.x, tern.y, tern.cmp, tern.z)))
 	)]
-	fn encode(&self, db: &mut Db, tern: &TernLeConstraint) -> Result {
+	fn encode<Db>(&self, db: &mut Db, tern: &TernLeConstraint) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		#[cfg(debug_assertions)]
 		{
 			const PRINT_TESTCASES: bool = false;
@@ -1839,7 +1839,7 @@ pub(crate) mod tests {
 
 	fn get_bin_x<Db>(db: &mut Db, lb: Coeff, ub: Coeff, consistent: bool, lbl: String) -> IntVarEnc
 	where
-		Db: ClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		let x = IntVarBin::from_bounds(db, lb, ub, lbl);
 		if consistent {

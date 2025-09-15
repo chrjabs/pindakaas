@@ -34,12 +34,15 @@ where
 	db.add_clause(card1.lits.iter().copied())
 }
 
-impl<Db: ClauseDatabase + ?Sized> Encoder<Db, CardinalityOne> for BitwiseEncoder {
+impl Encoder<CardinalityOne> for BitwiseEncoder {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "bitwise_encoder", skip_all, fields(constraint = card1.trace_print()))
 	)]
-	fn encode(&self, db: &mut Db, card1: &CardinalityOne) -> Result {
+	fn encode<Db>(&self, db: &mut Db, card1: &CardinalityOne) -> Result
+	where
+		Db: ClauseDatabase + ?Sized,
+	{
 		let size = card1.lits.len();
 		let bits = (usize::BITS - (size - 1).leading_zeros()) as usize;
 
@@ -99,12 +102,15 @@ impl Checker for CardinalityOne {
 	}
 }
 
-impl<Db: ClauseDatabase + ?Sized> Encoder<Db, CardinalityOne> for LadderEncoder {
+impl Encoder<CardinalityOne> for LadderEncoder {
 	#[cfg_attr(
 	any(feature = "tracing", test),
 	tracing::instrument(name = "ladder_encoder", skip_all, fields(constraint = card1.trace_print()))
 )]
-	fn encode(&self, db: &mut Db, card1: &CardinalityOne) -> Result {
+	fn encode<Db>(&self, db: &mut Db, card1: &CardinalityOne) -> Result
+	where
+		Db: ClauseDatabase + ?Sized,
+	{
 		// TODO could be slightly optimised to not introduce fixed lits
 		let mut a = db.new_lit(); // y_v-1
 		if card1.cmp == LimitComp::Equal {
@@ -127,12 +133,15 @@ impl<Db: ClauseDatabase + ?Sized> Encoder<Db, CardinalityOne> for LadderEncoder 
 	}
 }
 
-impl<Db: ClauseDatabase + ?Sized> Encoder<Db, CardinalityOne> for PairwiseEncoder {
+impl Encoder<CardinalityOne> for PairwiseEncoder {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "pairwise_encoder", skip_all, fields(constraint = card1.trace_print()))
 	)]
-	fn encode(&self, db: &mut Db, card1: &CardinalityOne) -> Result {
+	fn encode<Db>(&self, db: &mut Db, card1: &CardinalityOne) -> Result
+	where
+		Db: ClauseDatabase + ?Sized,
+	{
 		// Add clause to ensure "at least one" literal holds
 		if card1.cmp == LimitComp::Equal {
 			at_least_one_clause(db, card1)?;

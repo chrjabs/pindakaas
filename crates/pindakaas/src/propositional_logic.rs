@@ -669,11 +669,11 @@ impl<Base> Not for Formula<Base> {
 	}
 }
 
-impl<Db> Encoder<Db, Formula<BoolVal>> for TseitinEncoder
-where
-	Db: ClauseDatabase,
-{
-	fn encode(&self, db: &mut Db, con: &Formula<BoolVal>) -> Result {
+impl Encoder<Formula<BoolVal>> for TseitinEncoder {
+	fn encode<Db>(&self, db: &mut Db, con: &Formula<BoolVal>) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		match con.clone().resolve() {
 			Err(false) => Err(Unsatisfiable),
 			Err(true) => Ok(()),
@@ -682,11 +682,11 @@ where
 	}
 }
 
-impl<Db> Encoder<Db, Formula<Lit>> for TseitinEncoder
-where
-	Db: ClauseDatabase,
-{
-	fn encode(&self, db: &mut Db, f: &Formula<Lit>) -> Result {
+impl Encoder<Formula<Lit>> for TseitinEncoder {
+	fn encode<Db>(&self, db: &mut Db, f: &Formula<Lit>) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		match f {
 			Formula::Atom(l) => db.add_clause([*l]),
 			Formula::Not(f) => match f.as_ref() {

@@ -70,12 +70,14 @@ impl From<CardinalityOne> for Cardinality {
 }
 
 // Automatically implement AtMostOne encoding when you can encode Cardinality constraints
-impl<Db, Enc> Encoder<Db, CardinalityOne> for Enc
+impl<Enc> Encoder<CardinalityOne> for Enc
 where
-	Db: ClauseDatabase + ?Sized,
-	Enc: Encoder<Db, Cardinality> + CardMarker,
+	Enc: Encoder<Cardinality> + CardMarker,
 {
-	fn encode(&self, db: &mut Db, con: &CardinalityOne) -> Result {
+	fn encode<Db>(&self, db: &mut Db, con: &CardinalityOne) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		self.encode(db, &Cardinality::from(con.clone()))
 	}
 }
@@ -101,15 +103,15 @@ impl Default for SortingNetworkEncoder {
 	}
 }
 
-impl<Db> Encoder<Db, Cardinality> for SortingNetworkEncoder
-where
-	Db: ClauseDatabase,
-{
+impl Encoder<Cardinality> for SortingNetworkEncoder {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "sorting_network_encoder", skip_all, fields(constraint = card.trace_print()))
 	)]
-	fn encode(&self, db: &mut Db, card: &Cardinality) -> Result {
+	fn encode<Db>(&self, db: &mut Db, card: &Cardinality) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		self.sorted_encoder.encode(
 			db,
 			&Sorted::new(

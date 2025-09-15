@@ -400,8 +400,11 @@ impl Default for SortedEncoder {
 	}
 }
 
-impl<Db: ClauseDatabase> Encoder<Db, Sorted<'_>> for SortedEncoder {
-	fn encode(&self, db: &mut Db, sorted: &Sorted) -> Result {
+impl Encoder<Sorted<'_>> for SortedEncoder {
+	fn encode<Db>(&self, db: &mut Db, sorted: &Sorted) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		let xs = sorted
 			.xs
 			.iter()
@@ -420,11 +423,11 @@ impl<Db: ClauseDatabase> Encoder<Db, Sorted<'_>> for SortedEncoder {
 	}
 }
 
-impl<Db> Encoder<Db, TernLeConstraint<'_>> for SortedEncoder
-where
-	Db: ClauseDatabase,
-{
-	fn encode(&self, db: &mut Db, tern: &TernLeConstraint) -> Result {
+impl Encoder<TernLeConstraint<'_>> for SortedEncoder {
+	fn encode<Db>(&self, db: &mut Db, tern: &TernLeConstraint) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		let TernLeConstraint { x, y, cmp, z } = tern;
 		if tern.is_fixed()? {
 			Ok(())

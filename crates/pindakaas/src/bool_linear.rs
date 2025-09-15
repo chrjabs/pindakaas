@@ -337,15 +337,15 @@ impl AdderEncoder {
 	}
 }
 
-impl<Db> Encoder<Db, NormalizedBoolLinear> for AdderEncoder
-where
-	Db: ClauseDatabase,
-{
+impl Encoder<NormalizedBoolLinear> for AdderEncoder {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "adder_encoder", skip_all, fields(constraint = lin.trace_print()))
 	)]
-	fn encode(&self, db: &mut Db, lin: &NormalizedBoolLinear) -> Result {
+	fn encode<Db>(&self, db: &mut Db, lin: &NormalizedBoolLinear) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		debug_assert!(lin.cmp == LimitComp::LessEq || lin.cmp == LimitComp::Equal);
 		// The number of relevant bits in k
 		const ZERO: Coeff = 0;
@@ -615,15 +615,15 @@ impl BddEncoder {
 	}
 }
 
-impl<Db> Encoder<Db, NormalizedBoolLinear> for BddEncoder
-where
-	Db: ClauseDatabase,
-{
+impl Encoder<NormalizedBoolLinear> for BddEncoder {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "bdd_encoder", skip_all, fields(constraint = lin.trace_print()))
 	)]
-	fn encode(&self, db: &mut Db, lin: &NormalizedBoolLinear) -> Result {
+	fn encode<Db>(&self, db: &mut Db, lin: &NormalizedBoolLinear) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		let xs = lin
 			.terms
 			.iter()
@@ -1637,12 +1637,14 @@ impl From<LimitComp> for Comparator {
 }
 
 // Automatically implement Cardinality encoding when you can encode Linear constraints
-impl<Db, Enc> Encoder<Db, Cardinality> for Enc
+impl<Enc> Encoder<Cardinality> for Enc
 where
-	Db: ClauseDatabase + ?Sized,
-	Enc: Encoder<Db, NormalizedBoolLinear> + LinMarker,
+	Enc: Encoder<NormalizedBoolLinear> + LinMarker,
 {
-	fn encode(&self, db: &mut Db, con: &Cardinality) -> Result {
+	fn encode<Db>(&self, db: &mut Db, con: &Cardinality) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		self.encode(db, &NormalizedBoolLinear::from(con.clone()))
 	}
 }
@@ -1672,16 +1674,18 @@ impl<Enc, Agg> LinearEncoder<Enc, Agg> {
 	}
 }
 
-impl<Db, Enc> Encoder<Db, BoolLinear> for LinearEncoder<Enc>
+impl<Enc> Encoder<BoolLinear> for LinearEncoder<Enc>
 where
-	Db: ClauseDatabase,
-	Enc: Encoder<Db, BoolLinVariant>,
+	Enc: Encoder<BoolLinVariant>,
 {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "linear_encoder", skip_all, fields(constraint = lin.trace_print()))
 	)]
-	fn encode(&self, db: &mut Db, lin: &BoolLinear) -> Result {
+	fn encode<Db>(&self, db: &mut Db, lin: &BoolLinear) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		let variant = self.agg.aggregate(db, lin)?;
 		self.enc.encode(db, &variant)
 	}
@@ -1859,15 +1863,16 @@ impl<LinEnc, CardEnc, AmoEnc> StaticLinEncoder<LinEnc, CardEnc, AmoEnc> {
 	}
 }
 
-impl<Db, LinEnc, CardEnc, AmoEnc> Encoder<Db, BoolLinVariant>
-	for StaticLinEncoder<LinEnc, CardEnc, AmoEnc>
+impl<LinEnc, CardEnc, AmoEnc> Encoder<BoolLinVariant> for StaticLinEncoder<LinEnc, CardEnc, AmoEnc>
 where
-	Db: ClauseDatabase + ?Sized,
-	LinEnc: Encoder<Db, NormalizedBoolLinear>,
-	CardEnc: Encoder<Db, Cardinality>,
-	AmoEnc: Encoder<Db, CardinalityOne>,
+	LinEnc: Encoder<NormalizedBoolLinear>,
+	CardEnc: Encoder<Cardinality>,
+	AmoEnc: Encoder<CardinalityOne>,
 {
-	fn encode(&self, db: &mut Db, lin: &BoolLinVariant) -> Result {
+	fn encode<Db>(&self, db: &mut Db, lin: &BoolLinVariant) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		match &lin {
 			BoolLinVariant::Linear(lin) => self.lin_enc.encode(db, lin),
 			BoolLinVariant::Cardinality(card) => self.card_enc.encode(db, card),
@@ -1892,15 +1897,15 @@ impl SwcEncoder {
 	}
 }
 
-impl<Db> Encoder<Db, NormalizedBoolLinear> for SwcEncoder
-where
-	Db: ClauseDatabase,
-{
+impl Encoder<NormalizedBoolLinear> for SwcEncoder {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "swc_encoder", skip_all, fields(constraint = lin.trace_print()))
 	)]
-	fn encode(&self, db: &mut Db, lin: &NormalizedBoolLinear) -> Result {
+	fn encode<Db>(&self, db: &mut Db, lin: &NormalizedBoolLinear) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		// self.cutoff = -1;
 		// self.add_consistency = true;
 		let mut model = Model::default();
@@ -2013,15 +2018,15 @@ impl TotalizerEncoder {
 	}
 }
 
-impl<Db> Encoder<Db, NormalizedBoolLinear> for TotalizerEncoder
-where
-	Db: ClauseDatabase,
-{
+impl Encoder<NormalizedBoolLinear> for TotalizerEncoder {
 	#[cfg_attr(
 		any(feature = "tracing", test),
 		tracing::instrument(name = "totalizer_encoder", skip_all, fields(constraint = lin.trace_print()))
 	)]
-	fn encode(&self, db: &mut Db, lin: &NormalizedBoolLinear) -> Result {
+	fn encode<Db>(&self, db: &mut Db, lin: &NormalizedBoolLinear) -> Result
+	where
+		Db: ClauseDatabase,
+	{
 		let xs = lin
 			.terms
 			.iter()
