@@ -20,8 +20,8 @@ use crate::{
 	},
 	propositional_logic::{Formula, TseitinEncoder},
 	sorted::{Sorted, SortedEncoder},
-	AsDynClauseDatabase, BoolVal, Checker, ClauseDatabase, ClauseDatabaseTools, Coeff, Encoder,
-	IntEncoding, Lit, Result, Unsatisfiable, Valuation, Var,
+	BoolVal, Checker, ClauseDatabase, ClauseDatabaseTools, Coeff, Encoder, IntEncoding, Lit,
+	Result, Unsatisfiable, Valuation, Var,
 };
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
@@ -271,7 +271,7 @@ impl AdderEncoder {
 	/// `output` can be either a literal, or a constant Boolean value.
 	fn sum_circuit<Db>(db: &mut Db, input: &[Lit], output: BoolVal) -> Result
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		match output {
 			BoolVal::Lit(sum) => match *input {
@@ -339,7 +339,7 @@ impl AdderEncoder {
 
 impl<Db> Encoder<Db, NormalizedBoolLinear> for AdderEncoder
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 {
 	#[cfg_attr(
 		any(feature = "tracing", test),
@@ -617,7 +617,7 @@ impl BddEncoder {
 
 impl<Db> Encoder<Db, NormalizedBoolLinear> for BddEncoder
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 {
 	#[cfg_attr(
 		any(feature = "tracing", test),
@@ -697,7 +697,7 @@ impl BoolLinAggregator {
 	)]
 	pub fn aggregate<Db>(&self, db: &mut Db, lin: &BoolLinear) -> Result<BoolLinVariant>
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		let mut k = lin.k;
 		// Aggregate multiple occurrences of the same
@@ -1639,7 +1639,7 @@ impl From<LimitComp> for Comparator {
 // Automatically implement Cardinality encoding when you can encode Linear constraints
 impl<Db, Enc> Encoder<Db, Cardinality> for Enc
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase + ?Sized,
 	Enc: Encoder<Db, NormalizedBoolLinear> + LinMarker,
 {
 	fn encode(&self, db: &mut Db, con: &Cardinality) -> Result {
@@ -1674,7 +1674,7 @@ impl<Enc, Agg> LinearEncoder<Enc, Agg> {
 
 impl<Db, Enc> Encoder<Db, BoolLinear> for LinearEncoder<Enc>
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 	Enc: Encoder<Db, BoolLinVariant>,
 {
 	#[cfg_attr(
@@ -1894,7 +1894,7 @@ impl SwcEncoder {
 
 impl<Db> Encoder<Db, NormalizedBoolLinear> for SwcEncoder
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 {
 	#[cfg_attr(
 		any(feature = "tracing", test),
@@ -2015,7 +2015,7 @@ impl TotalizerEncoder {
 
 impl<Db> Encoder<Db, NormalizedBoolLinear> for TotalizerEncoder
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 {
 	#[cfg_attr(
 		any(feature = "tracing", test),

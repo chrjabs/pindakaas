@@ -1,36 +1,3 @@
-macro_rules! as_dyn_trait {
-	($as_dyn_name:ident, $trait_name:ident) => {
-		/// Helper trait that allows the creation of a dynamic reference to a trait
-		/// object. This trait is automatically implemented for all sized types that
-		/// implement the trait, and for the trait object itself.
-		pub trait $as_dyn_name {
-			/// Cast the object reference to a dynamic trait object reference.
-			fn as_dyn(&self) -> &dyn $trait_name;
-			/// Cast the object mutable reference to a mutable dynamic trait object
-			/// reference.
-			fn as_mut_dyn(&mut self) -> &mut dyn $trait_name;
-		}
-		impl<T: $trait_name> $as_dyn_name for T {
-			fn as_dyn(&self) -> &dyn $trait_name {
-				self
-			}
-			fn as_mut_dyn(&mut self) -> &mut dyn $trait_name {
-				self
-			}
-		}
-		impl $as_dyn_name for dyn $trait_name {
-			fn as_dyn(&self) -> &dyn $trait_name {
-				self
-			}
-			fn as_mut_dyn(&mut self) -> &mut dyn $trait_name {
-				self
-			}
-		}
-	};
-}
-
-as_dyn_trait!(AsDynClauseDatabase, ClauseDatabase);
-
 #[cfg(not(any(feature = "tracing", test)))]
 /// Helper marco to create a new named literal within the library independent of
 /// whether `tracing` is enabled.
@@ -54,7 +21,7 @@ pub(crate) mod opt_field;
 use itertools::Itertools;
 pub(crate) use new_named_lit;
 
-use crate::{bool_linear::PosCoeff, integer::IntVar, ClauseDatabase, Coeff};
+use crate::{bool_linear::PosCoeff, integer::IntVar, Coeff};
 
 /// Convert `k` to unsigned binary in `bits`
 pub(crate) fn as_binary(k: PosCoeff, bits: Option<u32>) -> Vec<bool> {

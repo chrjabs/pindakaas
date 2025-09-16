@@ -3,7 +3,7 @@ use crate::{
 	cardinality_one::CardinalityOne,
 	integer::IntVarEnc,
 	sorted::{Sorted, SortedEncoder},
-	AsDynClauseDatabase, Checker, ClauseDatabase, Coeff, Encoder, Lit, Result, Valuation,
+	Checker, ClauseDatabase, Coeff, Encoder, Lit, Result, Valuation,
 };
 
 // local marker trait, to ensure the previous definition only applies within this crate
@@ -103,7 +103,7 @@ impl Default for SortingNetworkEncoder {
 
 impl<Db> Encoder<Db, Cardinality> for SortingNetworkEncoder
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 {
 	#[cfg_attr(
 		any(feature = "tracing", test),

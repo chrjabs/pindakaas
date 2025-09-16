@@ -35,7 +35,6 @@ use std::{
 
 use itertools::{traits::HomogeneousTuple, Itertools};
 
-pub use crate::helpers::AsDynClauseDatabase;
 use crate::{
 	bool_linear::BoolLinExp, helpers::subscript_number, propositional_logic::Formula,
 	solver::VarFactory,
@@ -188,7 +187,7 @@ pub trait ClauseDatabaseTools: ClauseDatabase {
 
 	fn with_conditions(&mut self, conditions: Vec<Lit>) -> impl ClauseDatabase + '_
 	where
-		Self: AsDynClauseDatabase,
+		Self: Sized,
 	{
 		struct ConditionalDatabase<'a> {
 			db: &'a mut dyn ClauseDatabase,
@@ -212,7 +211,7 @@ pub trait ClauseDatabaseTools: ClauseDatabase {
 		}
 
 		ConditionalDatabase {
-			db: self.as_mut_dyn(),
+			db: self,
 			conditions,
 		}
 	}

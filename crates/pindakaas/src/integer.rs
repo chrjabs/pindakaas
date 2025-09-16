@@ -15,8 +15,8 @@ use crate::{
 	bool_linear::{BoolLinExp, LimitComp, Part, PosCoeff},
 	helpers::{as_binary, is_powers_of_two, new_named_lit, unsigned_binary_range_ub},
 	propositional_logic::{Formula, TseitinEncoder},
-	AsDynClauseDatabase, BoolVal, Checker, ClauseDatabase, ClauseDatabaseTools, Coeff, Encoder,
-	Lit, Result, Unsatisfiable, Valuation,
+	BoolVal, Checker, ClauseDatabase, ClauseDatabaseTools, Coeff, Encoder, Lit, Result,
+	Unsatisfiable, Valuation,
 };
 
 const COUPLE_DOM_PART_TO_ORD: bool = false;
@@ -307,7 +307,7 @@ impl IntVar {
 		prefer_order: bool,
 	) -> IntVarEnc
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		if self.size() == 1 {
 			IntVarEnc::Const(*self.dom.lower_bound().unwrap())
@@ -411,7 +411,7 @@ impl Display for IntVar {
 impl IntVarBin {
 	pub(crate) fn add<Db>(&self, db: &mut Db, encoder: &TernLeEncoder, y: Coeff) -> Result<Self>
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		if y == 0 {
 			Ok(self.clone())
@@ -445,7 +445,7 @@ impl IntVarBin {
 
 	pub(crate) fn consistent<Db>(&self, db: &mut Db) -> Result
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		let encoder = TernLeEncoder::default();
 		if !GROUND_BINARY_AT_LB {
@@ -598,7 +598,7 @@ impl IntVarEnc {
 		// enc: &'a mut dyn Encoder<Db, TernLeConstraint<'a, Db, C>>,
 	) -> Result<IntVarEnc>
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		let comp_lb = self.lb() + y.lb();
 		let lb = max(lb.unwrap_or(comp_lb), comp_lb);
@@ -667,7 +667,7 @@ impl IntVarEnc {
 
 	pub(crate) fn consistent<Db>(&self, db: &mut Db) -> Result
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		match self {
 			IntVarEnc::Ord(o) => o.consistent(db),
@@ -695,7 +695,7 @@ impl IntVarEnc {
 	/// Constructs (one or more) IntVar `ys` for linear expression `xs` so that ∑ xs ≦ ∑ ys
 	pub(crate) fn from_part<Db>(db: &mut Db, xs: &Part, ub: PosCoeff, lbl: String) -> Vec<Self>
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		match xs {
 			Part::Amo(terms) => {
@@ -1254,7 +1254,7 @@ impl Model {
 
 	pub(crate) fn encode<Db>(&mut self, db: &mut Db, cutoff: Option<Coeff>) -> Result
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase,
 	{
 		let mut all_views = FxHashMap::default();
 		for con in &self.cons {
@@ -1387,7 +1387,7 @@ impl Display for TernLeConstraint<'_> {
 
 impl<Db> Encoder<Db, TernLeConstraint<'_>> for TernLeEncoder
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 {
 	#[cfg_attr(
 		any(feature = "tracing", test),
@@ -1647,7 +1647,7 @@ pub(crate) mod tests {
 		helpers::tests::{assert_solutions, expect_file, make_valuation},
 		integer::{IntVarBin, IntVarEnc, IntVarOrd, TernLeConstraint, TernLeEncoder},
 		propositional_logic::Formula,
-		AsDynClauseDatabase, BoolVal, ClauseDatabase, Cnf, Coeff, Encoder, Lit, Var, VarRange,
+		BoolVal, ClauseDatabase, Cnf, Coeff, Encoder, Lit, Var, VarRange,
 	};
 
 	#[test]
@@ -1839,7 +1839,7 @@ pub(crate) mod tests {
 
 	fn get_bin_x<Db>(db: &mut Db, lb: Coeff, ub: Coeff, consistent: bool, lbl: String) -> IntVarEnc
 	where
-		Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+		Db: ClauseDatabase + ?Sized,
 	{
 		let x = IntVarBin::from_bounds(db, lb, ub, lbl);
 		if consistent {

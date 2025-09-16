@@ -8,8 +8,7 @@ use itertools::{Itertools, Position};
 use rustc_hash::FxHashSet;
 
 use crate::{
-	AsDynClauseDatabase, BoolVal, ClauseDatabase, ClauseDatabaseTools, Cnf, Encoder, Lit, Result,
-	Unsatisfiable,
+	BoolVal, ClauseDatabase, ClauseDatabaseTools, Cnf, Encoder, Lit, Result, Unsatisfiable,
 };
 
 /// A propositional logic formula
@@ -672,7 +671,7 @@ impl<Base> Not for Formula<Base> {
 
 impl<Db> Encoder<Db, Formula<BoolVal>> for TseitinEncoder
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 {
 	fn encode(&self, db: &mut Db, con: &Formula<BoolVal>) -> Result {
 		match con.clone().resolve() {
@@ -685,7 +684,7 @@ where
 
 impl<Db> Encoder<Db, Formula<Lit>> for TseitinEncoder
 where
-	Db: ClauseDatabase + AsDynClauseDatabase + ?Sized,
+	Db: ClauseDatabase,
 {
 	fn encode(&self, db: &mut Db, f: &Formula<Lit>) -> Result {
 		match f {
