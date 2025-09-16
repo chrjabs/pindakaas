@@ -1688,6 +1688,16 @@ where
 }
 
 impl NormalizedBoolLinear {
+	pub fn new(terms: Vec<(Lit, PosCoeff)>, cmp: LimitComp, k: PosCoeff) -> Self {
+		let sum = PosCoeff::new(terms.iter().map(|(_, cf)| cf.0).sum());
+		Self {
+			// Trivial domain partition
+			terms: vec![Part::Dom(terms, PosCoeff::new(0), sum)],
+			cmp,
+			k,
+		}
+	}
+
 	pub fn comparator(&self) -> Comparator {
 		self.cmp.clone().into()
 	}
